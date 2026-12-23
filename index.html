@@ -14,7 +14,7 @@
   try{
     const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-    const open=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);const b=await r.arrayBuffer();
+    const open=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw Error(f);const b=await r.arrayBuffer();
       return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))};
     window.medley=open('sound.bin').then(b=>new Blob([b],{type:'audio/mpeg'}));
     window.medley.catch(()=>{});
