@@ -18,6 +18,7 @@
       return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))};
     window.medley=open('sound.bin').then(b=>new Blob([b],{type:'audio/mpeg'}));
     window.medley.catch(()=>{});
+    window.openVideo=()=>open('video.bin').then(b=>new Blob([b],{type:'video/mp4'})); // PC 너비에서만 부릅니다
     page=new TextDecoder().decode(await open('page.bin'));
   }catch{return say('열 수 없습니다. 링크가 끝까지 복사됐는지, 인터넷이 연결됐는지 확인해 주세요.')}
   try{localStorage.setItem('practice-key',k)}catch{}
