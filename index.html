@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>연습 페이지</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
+<style>body{margin:0;background:#000;color:#fff;font:17px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh;text-align:center;word-break:keep-all}p{padding:24px;max-width:28em}</style></head>
+<body><p id="m">불러오는 중입니다</p>
+<script>
+(async()=>{
+  // 링크의 # 뒤 열쇠로 내용을 풉니다. # 뒤는 서버로 전송되지 않습니다.
+  let k=location.hash.slice(1);
+  try{k=k||localStorage.getItem('practice-key')||''}catch{}
+  const say=t=>document.getElementById('m').textContent=t;
+  if(!k)return say('멤버에게 받은 전체 링크로 열어 주세요. 주소 끝의 # 뒤까지 모두 필요합니다.');
+  let page;
+  try{
+    const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const open=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);const b=await r.arrayBuffer();
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))};
+    window.medley=open('sound.bin').then(b=>new Blob([b],{type:'audio/mpeg'}));
+    window.medley.catch(()=>{});
+    page=new TextDecoder().decode(await open('page.bin'));
+  }catch{return say('열 수 없습니다. 링크가 끝까지 복사됐는지, 인터넷이 연결됐는지 확인해 주세요.')}
+  try{localStorage.setItem('practice-key',k)}catch{}
+  document.open();document.write(page);document.close();
+})();
+</script></body></html>
