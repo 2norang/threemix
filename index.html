@@ -16,10 +16,11 @@
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     const open=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw Error(f);const b=await r.arrayBuffer();
       return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))};
-    window.openSound=()=>open('sound.bin').then(b=>new Blob([b],{type:'audio/mpeg'})); // 받다가 실패하면 화면에서 다시 부릅니다
-    window.openVocal=()=>open('vocal.bin').then(b=>new Blob([b],{type:'audio/mpeg'}));
-    window.medleyIs='mr';try{if(localStorage.getItem('tm-src')==='vo')window.medleyIs='vo'}catch{} // 지난번에 고른 쪽만 받습니다
-    window.medley=window.medleyIs==='vo'?window.openVocal():window.openSound();
+    const mp3=f=>()=>open(f).then(b=>new Blob([b],{type:'audio/mpeg'})); // 받다가 실패하면 화면에서 다시 부릅니다
+    window.openSound=mp3('sound.bin');window.openVocal=mp3('vocal.bin');window.openSound3=mp3('sound3.bin');window.openVocal3=mp3('vocal3.bin');
+    const all={mr:window.openSound,vo:window.openVocal,mr3:window.openSound3,vo3:window.openVocal3};
+    window.medleyIs='mr';try{const s=localStorage.getItem('tm-src');if(all[s])window.medleyIs=s}catch{} // 지난번에 고른 것만 받습니다
+    window.medley=all[window.medleyIs]();
     window.medley.catch(()=>{});
     window.openVideo=()=>open('video.bin').then(b=>new Blob([b],{type:'video/mp4'})); // PC 너비에서만 부릅니다
     page=new TextDecoder().decode(await open('page.bin'));
